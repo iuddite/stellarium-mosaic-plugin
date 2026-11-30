@@ -2,7 +2,7 @@
 
 This repository maintains the **Mosaic Planning Plugin** for Stellarium as a set of patches and overlay files that can be applied to upstream Stellarium releases. The plugin extends the Oculars plugin with mosaic planning capabilities similar to NINA's framing assistant or Telescopius's telescope simulator.
 
-**Current Release**: `upstream.25.3_mosaicplugin.0.5.0`
+**Current Release**: `upstream.26.3_mosaicplugin.0.5.1` (ported to Stellarium v26.3)
 
 ### Platform Support
 
@@ -131,18 +131,15 @@ Either way, you use `generate-patches.sh` to extract your changes as patch files
 
 Modifications to upstream Stellarium files:
 
-- `001-cmakelists-add-mosaiccamera.patch` - Add MosaicCamera plugin to build
 - `002-oculars-hpp-mosaic-properties.patch` - Mosaic properties in Oculars.hpp
 - `003-oculars-cpp-mosaic-implementation.patch` - Core mosaic implementation
 - `004-oculars-guipanel-hpp.patch` - GUI panel declarations
 - `005-oculars-guipanel-cpp.patch` - GUI panel implementation
-- `006-oculars-cmakelists-tests.patch` - Test configuration
 
 #### Overlay (`overlay/`)
 
 New files added to Stellarium:
 
-- `plugins/MosaicCamera/` - Complete MosaicCamera plugin
 - `plugins/Oculars/src/test/` - Mosaic unit tests
 
 ### Scripts
@@ -343,9 +340,9 @@ See [Releases](../../releases) for version history.
 
 ---
 
-**Current Stellarium Version**: `v25.3`
-**Plugin Version**: `0.5.0`
-**Release Tag**: `upstream.25.3_mosaicplugin.0.5.0`
+**Current Stellarium Version**: `v26.3`
+**Plugin Version**: `0.5.1`
+**Release Tag**: `upstream.26.3_mosaicplugin.0.5.1`
 
 ### Version Scheme
 
