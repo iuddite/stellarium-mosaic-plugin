@@ -2,7 +2,7 @@
 # Generate patches from stellarium fork against upstream version
 set -e
 
-UPSTREAM_TAG="${1:-v25.4}"
+UPSTREAM_TAG="${1:-v26.3}"
 STELLARIUM_DIR="${2:-../stellarium}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -21,12 +21,10 @@ fi
 echo "Using base commit: $BASE"
 
 # Generate patches
-git diff "$BASE..master" -- CMakeLists.txt > "$PATCHES_DIR/001-cmakelists-add-mosaiccamera.patch"
 git diff "$BASE..master" -- plugins/Oculars/src/Oculars.hpp > "$PATCHES_DIR/002-oculars-hpp-mosaic-properties.patch"
 git diff "$BASE..master" -- plugins/Oculars/src/Oculars.cpp > "$PATCHES_DIR/003-oculars-cpp-mosaic-implementation.patch"
 git diff "$BASE..master" -- plugins/Oculars/src/gui/OcularsGuiPanel.hpp > "$PATCHES_DIR/004-oculars-guipanel-hpp.patch"
 git diff "$BASE..master" -- plugins/Oculars/src/gui/OcularsGuiPanel.cpp > "$PATCHES_DIR/005-oculars-guipanel-cpp.patch"
-git diff "$BASE..master" -- plugins/Oculars/src/CMakeLists.txt > "$PATCHES_DIR/006-oculars-cmakelists-tests.patch"
 
 echo "Patches generated successfully:"
 ls -lh "$PATCHES_DIR"/*.patch
