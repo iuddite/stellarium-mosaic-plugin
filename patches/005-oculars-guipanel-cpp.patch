@@ -1,8 +1,8 @@
 diff --git a/plugins/Oculars/src/gui/OcularsGuiPanel.cpp b/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
-index 2c45514617..1f4de0e065 100644
+index d9dafc8..070d954 100644
 --- a/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
 +++ b/plugins/Oculars/src/gui/OcularsGuiPanel.cpp
-@@ -155,6 +155,41 @@ OcularsGuiPanel::OcularsGuiPanel(Oculars* plugin,
+@@ -204,6 +204,41 @@ OcularsGuiPanel::OcularsGuiPanel(Oculars* plugin,
  	QPixmap naOff(":/graphicGui/btTimeForward-off.png");
  	QPixmap nextArrowOff = naOff.scaledToHeight(scale * StelButton::getInputPixmapsDevicePixelRatio(), Qt::SmoothTransformation);
  
@@ -44,20 +44,20 @@ index 2c45514617..1f4de0e065 100644
  	prevOcularButton = new StelButton(ocularControls, prevArrow, prevArrowOff, QPixmap(), "actionShow_Ocular_Decrement");
  	prevOcularButton->setToolTip(q_("Select previous eyepiece"));
  	nextOcularButton = new StelButton(ocularControls, nextArrow, nextArrowOff, QPixmap(), "actionShow_Ocular_Increment");
-@@ -189,6 +224,12 @@ OcularsGuiPanel::OcularsGuiPanel(Oculars* plugin,
- 	connect(ocularsPlugin, SIGNAL(selectedLensChanged(int)),      this, SLOT(updateTelescopeControls()));
- 	connect(ocularsPlugin, SIGNAL(selectedCCDRotationAngleChanged(double)),      this, SLOT(updateCcdControls()));
- 	connect(ocularsPlugin, SIGNAL(selectedCCDPrismPositionAngleChanged(double)), this, SLOT(updateCcdControls()));
-+	
-+	//Connect mosaic signals
-+	connect(ocularsPlugin, SIGNAL(flagMosaicModeChanged(bool)), this, SLOT(updateMosaicControls()));
-+	connect(ocularsPlugin, SIGNAL(mosaicPanelsXChanged(int)), this, SLOT(updateMosaicControls()));
-+	connect(ocularsPlugin, SIGNAL(mosaicPanelsYChanged(int)), this, SLOT(updateMosaicControls()));
-+	connect(ocularsPlugin, SIGNAL(mosaicOverlapPercentChanged(double)), this, SLOT(updateMosaicControls()));
+@@ -240,6 +275,12 @@ OcularsGuiPanel::OcularsGuiPanel(Oculars* plugin,
+ 	connect(ocularsPlugin, &Oculars::selectedCCDPrismPositionAngleChanged, this,
+ 	        &OcularsGuiPanel::updateCcdControls);
  
++	// Connect mosaic signals
++	connect(ocularsPlugin, &Oculars::flagMosaicModeChanged, this, &OcularsGuiPanel::updateMosaicControls);
++	connect(ocularsPlugin, &Oculars::mosaicPanelsXChanged, this, &OcularsGuiPanel::updateMosaicControls);
++	connect(ocularsPlugin, &Oculars::mosaicPanelsYChanged, this, &OcularsGuiPanel::updateMosaicControls);
++	connect(ocularsPlugin, &Oculars::mosaicOverlapPercentChanged, this, &OcularsGuiPanel::updateMosaicControls);
++
  	//Night mode
- 	connect(&stelApp, SIGNAL(colorSchemeChanged(const QString&)), this, SLOT(setColorScheme(const QString&)));
-@@ -229,6 +270,19 @@ OcularsGuiPanel::~OcularsGuiPanel()
+ 	connect(&stelApp, &StelApp::colorSchemeChanged, this, &OcularsGuiPanel::setColorScheme);
+ 	setColorScheme(stelApp.getCurrentStelStyle());
+@@ -282,6 +323,19 @@ OcularsGuiPanel::~OcularsGuiPanel()
  	delete fieldLimitMagnitude; fieldLimitMagnitude = Q_NULLPTR;
  	delete fieldLensName; fieldLensName = Q_NULLPTR;
  	delete fieldLensMultipler; fieldLensMultipler = Q_NULLPTR;
@@ -77,7 +77,7 @@ index 2c45514617..1f4de0e065 100644
  }
  
  void OcularsGuiPanel::showOcularGui()
-@@ -635,6 +689,9 @@ void OcularsGuiPanel::updateCcdControls()
+@@ -705,6 +759,9 @@ void OcularsGuiPanel::updateCcdControls()
  	ccdControls->resize(widgetWidth, widgetHeight);
  	setCcdControlsVisible(ocularsPlugin->getEnableCCD());
  
@@ -87,7 +87,7 @@ index 2c45514617..1f4de0e065 100644
  	updateTelescopeControls();//Contains a call to updatePosition()
  }
  
-@@ -972,6 +1029,8 @@ void OcularsGuiPanel::setCcdControlsVisible(bool show)
+@@ -1042,6 +1099,8 @@ void OcularsGuiPanel::setCcdControlsVisible(bool show)
  			ccdControls->setVisible(true);
  			mainLayout->insertItem(1, ccdControls);
  		}
@@ -96,7 +96,7 @@ index 2c45514617..1f4de0e065 100644
  	}
  	else
  	{
-@@ -1006,6 +1065,105 @@ void OcularsGuiPanel::setTelescopeControlsVisible(bool show)
+@@ -1076,6 +1135,105 @@ void OcularsGuiPanel::setTelescopeControlsVisible(bool show)
  	resize(mainLayout->geometry().width(), mainLayout->geometry().height());
  }
  
@@ -202,7 +202,7 @@ index 2c45514617..1f4de0e065 100644
  void OcularsGuiPanel::updateMainButtonsPositions()
  {
  	Q_ASSERT(buttonOcular);
-@@ -1107,6 +1265,15 @@ void OcularsGuiPanel::setControlsColor(const QColor& color)
+@@ -1177,6 +1335,15 @@ void OcularsGuiPanel::setControlsColor(const QColor& color)
  	fieldLimitMagnitude->setDefaultTextColor(color);
  	fieldLensName->setDefaultTextColor(color);
  	fieldLensMultipler->setDefaultTextColor(color);
@@ -218,7 +218,7 @@ index 2c45514617..1f4de0e065 100644
  }
  
  void OcularsGuiPanel::setControlsFont(const QFont& font)
-@@ -1164,6 +1331,15 @@ void OcularsGuiPanel::setControlsFont(const QFont& font)
+@@ -1234,6 +1401,15 @@ void OcularsGuiPanel::setControlsFont(const QFont& font)
  	fieldLimitMagnitude->setFont(font);
  	fieldLensName->setFont(font);
  	fieldLensMultipler->setFont(font);

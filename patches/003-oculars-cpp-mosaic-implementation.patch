@@ -1,8 +1,8 @@
 diff --git a/plugins/Oculars/src/Oculars.cpp b/plugins/Oculars/src/Oculars.cpp
-index 4c97da5f6b..ea25ab248b 100644
+index a3d0e99..082b18a 100644
 --- a/plugins/Oculars/src/Oculars.cpp
 +++ b/plugins/Oculars/src/Oculars.cpp
-@@ -82,7 +82,7 @@ StelPluginInfo OcularsStelPluginInterface::getPluginInfo() const
+@@ -84,7 +84,7 @@ StelPluginInfo OcularsStelPluginInterface::getPluginInfo() const
  	info.displayedName = N_("Oculars");
  	info.authors = "Timothy Reaves";
  	info.contact = STELLARIUM_DEV_URL;
@@ -11,19 +11,10 @@ index 4c97da5f6b..ea25ab248b 100644
  	info.version = OCULARS_PLUGIN_VERSION;
  	info.license = OCULARS_PLUGIN_LICENSE;
  	return info;
-@@ -158,7 +158,7 @@ Oculars::Oculars()
- 	, actionOcularIncrement(Q_NULLPTR)
- 	, actionOcularDecrement(Q_NULLPTR)
- 	, guiPanel(Q_NULLPTR)
--	, guiPanelFontSize(StelApp::getInstance().getScreenFontSize() * GUI_PANEL_FONT_SIZE_FACTOR)
-+	, guiPanelFontSize(StelApp::getDefaultGuiFontSize() * GUI_PANEL_FONT_SIZE_FACTOR) // Will be updated in constructor body if StelApp is available
- 	, textColor(0.)
- 	, lineColor(0.)
- 	, focuserColor(0.)
-@@ -186,14 +186,31 @@ Oculars::Oculars()
- 	, flagUseSmallFocuserOverlay(false)
+@@ -195,14 +195,31 @@ Oculars::Oculars()
  	, flagUseMediumFocuserOverlay(true)
  	, flagUseLargeFocuserOverlay(true)
+ 	, flagShowOAGLimits(true)
 +	, flagMosaicMode(false)
 +	, mosaicPanelsX(3)
 +	, mosaicPanelsY(3)
@@ -58,7 +49,7 @@ index 4c97da5f6b..ea25ab248b 100644
  
  	ccds = QList<CCD *>();
  	oculars = QList<Ocular *>();
-@@ -380,7 +397,16 @@ void Oculars::draw(StelCore* core)
+@@ -397,7 +414,16 @@ void Oculars::draw(StelCore* core)
  	}
  	else if (flagShowCCD)
  	{
@@ -76,7 +67,7 @@ index 4c97da5f6b..ea25ab248b 100644
  		if (!flagGuiPanelEnabled)
  		{
  			// Paint the information in the upper-right hand corner
-@@ -605,6 +631,14 @@ void Oculars::init()
+@@ -623,6 +649,14 @@ void Oculars::init()
  		}
  		selectedLensIndex=settings->value("lens_index", -1).toInt(); // Lens is not selected by default!
  
@@ -88,10 +79,10 @@ index 4c97da5f6b..ea25ab248b 100644
 +		mosaicOverlapPercent = qBound(0.0, settings->value("mosaic_overlap_percent", 20.0).toDouble(), 50.0);
 +		mosaicPanelsCacheValid = false;
 +
+ #ifndef NO_GUI
  		pxmapGlow = new QPixmap(":/graphicGui/miscGlow32x32.png");
  		pxmapOnIcon = new QPixmap(":/ocular/bt_ocular_on.png");
- 		pxmapOffIcon = new QPixmap(":/ocular/bt_ocular_off.png");
-@@ -704,6 +738,8 @@ void Oculars::determineMaxEyepieceAngle()
+@@ -727,6 +761,8 @@ void Oculars::determineMaxEyepieceAngle()
  
  void Oculars::instrumentChanged()
  {
@@ -100,7 +91,7 @@ index 4c97da5f6b..ea25ab248b 100644
  	// We only zoom if in ocular mode.
  	if (flagShowOculars)
  	{
-@@ -1401,6 +1437,8 @@ void Oculars::toggleCCD(bool show)
+@@ -1434,6 +1470,8 @@ void Oculars::toggleCCD(bool show)
  	StelSkyDrawer *skyDrawer = core->getSkyDrawer();
  	if (show)
  	{
@@ -109,7 +100,7 @@ index 4c97da5f6b..ea25ab248b 100644
  		initialFOV = movementManager->getCurrentFov();
  		//Mutually exclusive with the ocular mode
  		hideUsageMessageIfDisplayed();
-@@ -1545,6 +1583,16 @@ void Oculars::initializeActivationActions()
+@@ -1584,6 +1622,16 @@ void Oculars::initializeActivationActions()
  	addAction("actionShow_Sensor_Crop_Overlay", ocularsGroup, N_("Toggle sensor crop overlay"), "toggleCropOverlay()");
  	addAction("actionShow_Sensor_Pixel_Grid", ocularsGroup, N_("Toggle sensor pixel grid"), "togglePixelGrid()");
  	addAction("actionShow_Sensor_Focuser_Overlay", ocularsGroup, N_("Toggle focuser overlay"), "toggleFocuserOverlay()");
@@ -126,7 +117,7 @@ index 4c97da5f6b..ea25ab248b 100644
  
  	// NOTE: GUI elements in OcularsGuiPanel
  	addAction("actionToggle_Oculars_Rotate_Frame_Reset", ocularsGroup, N_("Reset the sensor frame rotation"), this, "ccdRotationReset()", "", "");
-@@ -2070,6 +2118,424 @@ void Oculars::paintCCDBounds()
+@@ -2112,6 +2160,424 @@ void Oculars::paintCCDBounds()
  	}
  }
  
@@ -166,7 +157,7 @@ index 4c97da5f6b..ea25ab248b 100644
 +	// Calculate coordinates of the center and show it
 +	double cx, cy;
 +	QString cxt, cyt, coords;
-+	bool withDecimalDegree = StelApp::getInstance().getFlagShowDecimalDegrees();
++	bool withDecimalDegree = StelApp::getInstance().getFlagUseDecDegreesCoords();
 +	if (getFlagHorizontalCoordinates())
 +	{
 +		bool useSouthAzimuth = StelApp::getInstance().getFlagSouthAzimuthUsage();
@@ -551,7 +542,7 @@ index 4c97da5f6b..ea25ab248b 100644
  void Oculars::paintCrosshairs()
  {
  	StelCore *core = StelApp::getInstance().getCore();
-@@ -3111,6 +3577,120 @@ bool Oculars::getFlagUseLargeFocuserOverlay(void) const
+@@ -3178,6 +3644,120 @@ bool Oculars::getFlagUseLargeFocuserOverlay(void) const
  	return flagUseLargeFocuserOverlay;
  }
  

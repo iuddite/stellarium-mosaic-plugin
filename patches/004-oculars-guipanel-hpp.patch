@@ -1,5 +1,5 @@
 diff --git a/plugins/Oculars/src/gui/OcularsGuiPanel.hpp b/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
-index 54e0501d93..feb88833cb 100644
+index 73af3f4..fd74d9c 100644
 --- a/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
 +++ b/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
 @@ -63,6 +63,8 @@ private slots:
@@ -11,7 +11,7 @@ index 54e0501d93..feb88833cb 100644
  	//! Updates the information that depends on the current telescope.
  	//! Called in both updateOcularControls() and updateCcdControls().
  	void updateTelescopeControls();
-@@ -153,6 +155,19 @@ private:
+@@ -154,6 +156,19 @@ private:
  	StelButton* rotatePrismPlus15Button = nullptr;
  	StelButton* rotatePrismPlus90Button = nullptr;
  

@@ -1,10 +1,10 @@
 diff --git a/plugins/Oculars/src/Oculars.hpp b/plugins/Oculars/src/Oculars.hpp
-index 7bd84b806c..71ba098aed 100644
+index 5820f40..84c821c 100644
 --- a/plugins/Oculars/src/Oculars.hpp
 +++ b/plugins/Oculars/src/Oculars.hpp
-@@ -129,6 +129,12 @@ class Oculars : public StelModule
- 	Q_PROPERTY(bool flagUseLargeFocuserOverlay  READ getFlagUseLargeFocuserOverlay	WRITE setFlagUseLargeFocuserOverlay  NOTIFY flagUseLargeFocuserOverlayChanged)
- 	Q_PROPERTY(Vec3f focuserColor               READ getFocuserColor                WRITE setFocuserColor                NOTIFY focuserColorChanged)
+@@ -132,6 +132,12 @@ class Oculars : public StelModule
+ 	Q_PROPERTY(Vec3f focuserColor			READ getFocuserColor			WRITE setFocuserColor			NOTIFY focuserColorChanged)
+ 	Q_PROPERTY(bool flagShowOAGLimits		READ getFlagShowOAGLimits		WRITE setFlagShowOAGLimits		NOTIFY flagShowOAGLimitsChanged)
  
 +	Q_PROPERTY(bool flagMosaicMode           READ getFlagMosaicMode           WRITE setFlagMosaicMode           NOTIFY flagMosaicModeChanged)
 +	Q_PROPERTY(int mosaicPanelsX             READ getMosaicPanelsX             WRITE setMosaicPanelsX             NOTIFY mosaicPanelsXChanged)
@@ -15,9 +15,9 @@ index 7bd84b806c..71ba098aed 100644
  	//BM: Temporary, until the GUI is finalized and some other method of getting
  	//info from the main class is implemented.
  	friend class OcularsGuiPanel;
-@@ -321,6 +327,17 @@ public slots:
- 	void setFlagUseLargeFocuserOverlay(const bool b);
- 	bool getFlagUseLargeFocuserOverlay(void) const;
+@@ -333,6 +339,17 @@ public slots:
+ 	void setFlagShowOAGLimits(const bool b);
+ 	bool getFlagShowOAGLimits(void) const;
  
 +	void setFlagMosaicMode(const bool b);
 +	bool getFlagMosaicMode(void) const;
@@ -33,10 +33,10 @@ index 7bd84b806c..71ba098aed 100644
  signals:
  	void enableOcularChanged(bool value);
  	void enableCrosshairsChanged(bool value);
-@@ -367,6 +384,11 @@ signals:
- 	void flagUseSmallFocuserOverlayChanged(bool value);
+@@ -382,6 +399,11 @@ signals:
  	void flagUseMediumFocuserOverlayChanged(bool value);
  	void flagUseLargeFocuserOverlayChanged(bool value);
+ 	void flagShowOAGLimitsChanged(bool value);
 +	void flagMosaicModeChanged(bool value);
 +	void mosaicPanelsXChanged(int value);
 +	void mosaicPanelsYChanged(int value);
@@ -45,7 +45,7 @@ index 7bd84b806c..71ba098aed 100644
  
  private slots:
  	//! Signifies a change in ocular or telescope.  Sets new zoom level.
-@@ -408,6 +430,8 @@ private:
+@@ -423,6 +445,8 @@ private:
  	                                const Lens* lens, const QSize& overlaySize);
  	//! Renders the CCD bounding box on-screen.  A telescope must be selected, or this call does nothing.
  	void paintCCDBounds();
@@ -54,7 +54,7 @@ index 7bd84b806c..71ba098aed 100644
  	//! Renders crosshairs into the viewport.
  	void paintCrosshairs();
  	//! Paint the mask into the viewport.
-@@ -415,6 +439,39 @@ private:
+@@ -430,6 +454,39 @@ private:
  	//! Renders the three Telrad circles, but only if not in ocular mode.
  	void paintTelrad();
  
@@ -94,10 +94,10 @@ index 7bd84b806c..71ba098aed 100644
  	//! Paints the text about the current object selections to the upper right hand of the screen.
  	//! Should only be called from a 'ready' state; currently from the draw() method.
  	void paintText(const StelCore * core);
-@@ -580,6 +637,15 @@ private:
- 	bool flagUseSmallFocuserOverlay;	//!< Flag used to track if a small-sized focuser (1.25") overlay should be shown.
- 	bool flagUseMediumFocuserOverlay;	//!< Flag used to track if a medium-sized focuser (2.0") overlay should be shown.
- 	bool flagUseLargeFocuserOverlay;	//!< Flag used to track if a large-sized focuser (3.3") overlay should be shown.
+@@ -601,6 +658,15 @@ private:
+ 	bool flagUseMediumFocuserOverlay;		//!< Flag used to track if a medium-sized focuser (2.0") overlay should be shown.
+ 	bool flagUseLargeFocuserOverlay;		//!< Flag used to track if a large-sized focuser (3.3") overlay should be shown.
+ 	bool flagShowOAGLimits;			//!< Flag used to track if the OAG agnular limits should be shown.	
 +
 +	// Mosaic planning configuration
 +	bool flagMosaicMode;		//!< If true, display mosaic grid instead of single CCD frame
