@@ -275,7 +275,7 @@ jobs:
 
   build-windows-installer:
     name: Build Windows Installer
-    runs-on: windows-latest
+    runs-on: windows-2022
     needs: create-release
     permissions:
       contents: write
