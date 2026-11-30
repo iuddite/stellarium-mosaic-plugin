@@ -1,0 +1,33 @@
+diff --git a/plugins/Oculars/src/gui/OcularsGuiPanel.hpp b/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
+index 73af3f4..db5968f 100644
+--- a/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
++++ b/plugins/Oculars/src/gui/OcularsGuiPanel.hpp
+@@ -63,6 +63,8 @@ private slots:
+ 	void updateLensControls();
+ 	//! Updates the information shown when an ocular overlay is displayed
+ 	void updateOcularControls();
++	//! Updates the mosaic controls
++	void updateMosaicControls();
+ 	//! Updates the information that depends on the current telescope.
+ 	//! Called in both updateOcularControls() and updateCcdControls().
+ 	void updateTelescopeControls();
+@@ -154,6 +156,19 @@ private:
+ 	StelButton* rotatePrismPlus15Button = nullptr;
+ 	StelButton* rotatePrismPlus90Button = nullptr;
+ 
++	//Mosaic controls (initialised to null: setControlsFont()/setColorScheme() test them before they exist)
++	QGraphicsTextItem* fieldMosaicMode = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	QGraphicsTextItem* fieldMosaicPanelsX = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	QGraphicsTextItem* fieldMosaicPanelsY = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	QGraphicsTextItem* fieldMosaicOverlap = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* prevMosaicPanelsXButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* nextMosaicPanelsXButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* prevMosaicPanelsYButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* nextMosaicPanelsYButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* prevMosaicOverlapButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* nextMosaicOverlapButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++	StelButton* toggleMosaicModeButton = Q_NULLPTR; // must be null before the constructor creates it (setControlsFont runs first)
++
+ 	//! Sets the visibility of the ocular name label and the associated buttons.
+ 	void setOcularControlsVisible(bool show);
+ 	void setCcdControlsVisible(bool show);
