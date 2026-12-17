@@ -1,0 +1,26 @@
+diff --git a/src/core/modules/HipsMgr.cpp b/src/core/modules/HipsMgr.cpp
+index 84b35eb..63f663d 100644
+--- a/src/core/modules/HipsMgr.cpp
++++ b/src/core/modules/HipsMgr.cpp
+@@ -125,7 +125,7 @@ void HipsMgr::loadSources()
+ 	// Use alasky (all pixelate surveys from MocServer) & data.stellarium.org if there are not values:
+ 	if (sources.isEmpty())
+ 	{
+-		sources << "http://alasky.u-strasbg.fr/MocServer/query?*/P/*&get=record"
++		sources << "https://alasky.cds.unistra.fr/MocServer/query?*/P/*&get=record"
+ 			<< "https://data.stellarium.org/surveys/hipslist";
+ 	}
+ 
+diff --git a/src/gui/SearchDialog.cpp b/src/gui/SearchDialog.cpp
+index 3d2d0a7..e2eccd9 100644
+--- a/src/gui/SearchDialog.cpp
++++ b/src/gui/SearchDialog.cpp
+@@ -200,7 +200,7 @@ QVariant CompletionListModel::data(const QModelIndex &index, int role) const
+ 
+ // Start of members for class SearchDialog
+ 
+-const char* SearchDialog::DEF_SIMBAD_URL = "https://simbad.u-strasbg.fr/";
++const char* SearchDialog::DEF_SIMBAD_URL = "https://simbad.cds.unistra.fr/";
+ //SearchDialog::SearchDialogStaticData SearchDialog::staticData;
+ QString SearchDialog::extSearchText = "";
+ 
