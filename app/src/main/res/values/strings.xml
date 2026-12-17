@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CarShelf</string>
+    <string name="settings_title">CarShelf settings</string>
+    <string name="server_label">Home server address</string>
+    <string name="server_hint">http://192.168.1.20:8642</string>
+    <string name="token_label">Token (same as --token on the server)</string>
+    <string name="wifi_only">Only sync on unmetered Wi-Fi (not phone hotspot)</string>
+    <string name="mirror_deletes">Remove songs from the car when removed at home</string>
+    <string name="reserve_label">Always keep this much car storage free (GB)</string>
+    <string name="speed_label">Download speed limit (Mbit/s, 0 = no limit)</string>
+    <string name="save_and_test">Save &amp; test connection</string>
+    <string name="sync_now">Sync now</string>
+    <string name="clear_library">Delete all music from car</string>
+    <string name="sync_channel">Library sync</string>
+</resources>

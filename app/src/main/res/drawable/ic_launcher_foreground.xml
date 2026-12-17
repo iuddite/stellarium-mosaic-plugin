@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- three record sleeves on a shelf -->
+    <path android:fillColor="#E8B04A" android:pathData="M30,36h12v34h-12z" />
+    <path android:fillColor="#F2F2F2" android:pathData="M46,32h12v38h-12z" />
+    <path android:fillColor="#E8B04A" android:pathData="M62,40h4l12,28 -4,2 -12,-28z" />
+    <path android:fillColor="#F2F2F2" android:pathData="M26,72h56v4h-56z" />
+</vector>
