@@ -1,100 +1,268 @@
-# CarShelf – offline music for the Polestar 2, without USB
+Stellarium Mosaic Planning Plugin
+This repository maintains the Mosaic Planning Plugin for Stellarium as a set of patches and overlay files that can be applied to upstream Stellarium releases. The plugin extends the Oculars plugin with mosaic planning capabilities similar to NINA's framing assistant or Telescopius's telescope simulator.
 
-CarShelf replaces AudioWagon with a different approach. It does **not** read a USB stick or SD card at all.
-On Polestar/Volvo cars, any third-party app that reads a USB drive gets the "allow access" popup every
-time, because the car ignores the "always open" tick box. That popup can't be fixed from inside an app.
+Current Release: upstream.26.3_mosaicplugin.0.5.1 (ported to Stellarium v26.3)
 
-Instead:
+Platform Support
+Platform	Status	Download
+macOS (Apple Silicon)	✅ Supported	DMG installer
+Windows (x64)	✅ Supported	EXE installer
+Linux (x86_64)	⚠️ Build from source	AppImage planned
+Features
+N×M Mosaic Grid: Configure any grid size (e.g., 3×3, 5×7, etc.)
+Adjustable Overlap: Set overlap percentage between adjacent panels (0-50%)
+Rotation Control: Rotate the entire mosaic grid to any angle
+Real-time Visualization: See all mosaic panels overlaid on the sky
+Equipment Integration: Uses existing Oculars equipment data (CCD, Telescope, Lens)
+HUD Display: Heads-up display showing mosaic configuration and coverage
+Architecture
+This repository uses a patch-based approach to maintain compatibility with upstream Stellarium:
 
-1. A tiny script on your computer shares your music folder over your home network.
-2. When the car is on your home Wi-Fi (or your phone's hotspot), CarShelf copies new and changed songs into
-   the car's own storage. Downloads resume where they stopped if you drive off mid-sync.
-3. Playback is fully offline from the car's storage, in the normal Polestar media screen. It has Artists, Albums,
-   Folders, Recently added, Shuffle all, search, voice ("Hey Google, play *Rumours* on CarShelf"),
-   album art, and it resumes where you left off when you get back in.
+stellarium-mosaic-plugin/
+├── patches/              # Git patches for upstream modifications
+├── overlay/              # New files to copy into Stellarium
+├── scripts/              # Helper scripts for applying/generating patches
+├── config/               # Configuration (target Stellarium version)
+└── .github/workflows/    # CI/CD automation
+Why Patches?
+Upstream Compatibility: Easily track and update as Stellarium evolves
+Minimal Maintenance: Patches clearly show what changed from vanilla Stellarium
+CI/CD Integration: Automated testing against upstream releases
+Clean Separation: New plugin code in overlay, modifications in patches
+Installation
+Option 1: Download Pre-built Release
+Go to Releases
+Download for your platform:
+macOS: Stellarium-Mosaic-*-arm64.dmg (Apple Silicon)
+Windows: stellarium-*-qt6-win64.exe (installer)
+Linux: Not yet available (build from source - see below)
+Install and run the downloaded application
+Option 2: Build from Source
+Prerequisites
+Git
+CMake 3.16+
+Qt 5.15+ or Qt 6.x
+C++17 compatible compiler
+Stellarium build dependencies (see Stellarium build docs)
+Build Steps
+# 1. Clone this repository
+git clone https://github.com/YOUR_USERNAME/stellarium-mosaic-plugin.git
+cd stellarium-mosaic-plugin
 
-Gentle on the car: syncing runs on a low-priority background thread, waits 3 minutes after the car starts,
-always leaves 4 GB of storage free (adjustable), and can be capped to a set download speed in settings.
+# 2. Clone Stellarium at the target version
+STELLARIUM_VERSION=$(cat config/stellarium-version.txt)
+git clone --branch $STELLARIUM_VERSION --recurse-submodules https://github.com/Stellarium/stellarium.git
 
----
+# 3. Apply patches and overlay
+bash scripts/apply-patches.sh stellarium
 
-## 1. Run the home server
+# 4. Build Stellarium
+cd stellarium
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
 
-Needs Python 3.8+ only (macOS/Linux have it; on Windows install from python.org).
+# 5. Run
+./build/src/stellarium
+Usage
+Once installed:
 
-```bash
-python3 server/carshelf_server.py "/path/to/Music" --token pick-a-secret
-```
+Enable Mosaic Mode:
 
-It prints the address to type into the car, e.g. `http://192.168.1.20:8642`.
+Open Oculars plugin (default: Ctrl+O)
+Select a CCD sensor configuration
+Enable mosaic mode via the GUI panel
+Configure Mosaic:
 
-- The computer needs to be on and the script running while the car syncs. A NAS, Raspberry Pi or an
-  always-on PC is ideal. Allow port 8642 if your firewall asks.
-- Give the computer a fixed IP (DHCP reservation in your router) so the address doesn't change.
-- Keep it on your home network. Don't port-forward it to the internet.
-- Supported audio: mp3, m4a/aac, flac, ogg, opus, wav. `cover.jpg` / `folder.jpg` in an album folder is used
-  if the files have no embedded art.
+Set panel count (X and Y axes)
+Adjust overlap percentage
+Rotate the mosaic grid
+View real-time updates on screen
+HUD Information:
 
-## 2. Build the app
+Total coverage area
+Panel count and configuration
+Current camera/telescope/lens setup
+Development
+Architecture: No Fork Required
+This repository uses a patch-based approach that works directly with upstream Stellarium:
 
-1. Open this folder in **Android Studio** (Ladybug or newer). Let it sync Gradle.
-2. In `app/build.gradle.kts`, change `applicationId` to something unique to you, e.g. `uk.yourname.carshelf`.
-3. Try it first in the **Automotive emulator**: Device Manager → Create device → *Automotive* →
-   e.g. "Automotive (1408p landscape)" with a Google APIs/Play image. Run the app, open the media
-   centre and choose CarShelf. On the emulator, your computer is `http://10.0.2.2:8642`.
-4. Build → Generate Signed App Bundle → **Android App Bundle** (.aab). Create a keystore when asked and keep
-   it safe, because you need the same one for every update.
+For building/using:
 
-## 3. Get it onto the car (Google Play internal testing)
+git clone https://github.com/Stellarium/stellarium.git  # Upstream directly
+bash apply-patches.sh stellarium                        # Apply our patches
+cd stellarium && cmake -B build && cmake --build build  # Build
+For development: You have two options:
 
-Polestar cars only install apps from Google Play. Google's internal testing track skips the store review,
-so the app reaches only you.
+Work on a Stellarium fork (easier for large changes)
+Modify a local Stellarium clone directly (simpler for small changes)
+Either way, you use generate-patches.sh to extract your changes as patch files.
 
-1. Sign up for a Google Play developer account (one-off fee) at play.google.com/console.
-2. Create app → name "CarShelf" → App, Free.
-3. **Setup → Advanced settings → Form factors → Add form factor → Android Automotive OS.**
-4. **Testing → Internal testing → Create new release.** Under the release, choose the Android Automotive OS track
-   if Play asks, and upload the `.aab`.
-5. **Testers:** create an email list with the Google account that's signed in on your Polestar.
-6. Open the **opt-in link** from the Testers tab on your phone/computer while signed in with that account and accept.
-7. In the car: Google Play → search "CarShelf" (or check *Manage apps*). It can take from a few minutes up to a
-   few hours to appear the first time.
+Repository Structure
+Patches (patches/)
+Modifications to upstream Stellarium files:
 
-Play may still ask you to fill in the basic app content forms (privacy policy, data safety, content rating)
-before it lets you publish to internal testing. For a personal app those are short.
+002-oculars-hpp-mosaic-properties.patch - Mosaic properties in Oculars.hpp
+003-oculars-cpp-mosaic-implementation.patch - Core mosaic implementation
+004-oculars-guipanel-hpp.patch - GUI panel declarations
+005-oculars-guipanel-cpp.patch - GUI panel implementation
+Overlay (overlay/)
+New files added to Stellarium:
 
-## 4. First run in the car
+plugins/Oculars/src/test/ - Mosaic unit tests
+Scripts
+scripts/generate-patches.sh
+Extracts your changes as patches from a modified Stellarium directory:
 
-1. Park. Open Media → choose **CarShelf** → tap the **gear icon**.
-2. Enter the server address and token → **Save & test connection**. It starts syncing straight away.
-3. You can drive off. Songs become playable in batches as they arrive. Each time the car wakes up it
-   checks for new music, and every 6 hours while it's on.
+# From stellarium-mosaic-plugin directory
+bash scripts/generate-patches.sh v25.4 /path/to/modified/stellarium
+Prerequisites: The Stellarium directory must have:
 
-Options:
-- *Always keep this much car storage free* – default 4 GB. Android slows down when storage is nearly full.
-- *Download speed limit* – 0 means no limit. Try 10–20 Mbit/s if a big sync makes streaming or maps stutter.
-- *Only sync on unmetered Wi-Fi* – tick this to avoid using your phone's data via hotspot.
-- *Remove songs from the car when removed at home* – keeps the car an exact mirror (on by default).
-- *Delete all music from car* – frees the space. Songs download again on the next sync.
+An upstream remote pointing to Stellarium/stellarium
+Your changes on the master branch
+When to use:
 
-## Troubleshooting
+After making changes to Stellarium
+When updating to a new Stellarium version
+When patches fail to apply and need manual fixes
+scripts/apply-patches.sh
+Applies patches and overlay to a clean Stellarium checkout:
 
-| Symptom | Fix |
-|---|---|
-| "Can't reach…" | Car and computer must be on the same network. Check the IP, that the script is running, and the firewall. |
-| "token is wrong" | The token in the car must match `--token` exactly. |
-| Sync stops when I drive away | Normal. It resumes next time the car is in range. |
-| A song shows the wrong artist/album | CarShelf uses the file's tags (falling back to `Artist/Album/file` folder names). Fix the tags at home and it re-syncs. |
-| Gear icon greyed out | The settings screen only works while parked. |
+# From stellarium-mosaic-plugin directory
+bash scripts/apply-patches.sh /path/to/stellarium
+When to use:
 
-## Project layout
+Building from source
+Testing patches
+CI/CD workflows
+Updating to a New Stellarium Version
+Update configuration:
 
-```
-server/carshelf_server.py      home server (Python standard library only)
-app/src/main/java/app/carshelf/player/
-  PlaybackService.kt           Media3 MediaLibraryService: browse tree, queueing, search, resume
-  SyncWorker.kt                WorkManager job: manifest diff, resumable downloads, tags, album art
-  Library.kt                   track index (library.json) + artist/album/folder views
-  ArtProvider.kt               serves album art to the car's media UI
-  SettingsActivity.kt          server address/token, status, sync now
-```
+echo "v25.5" > config/stellarium-version.txt
+Get a Stellarium directory with your changes:
+
+Option A: Using a fork
+
+cd /path/to/your/stellarium/fork
+git fetch upstream
+git checkout master
+git rebase upstream/v25.5  # or merge
+Option B: Modifying a fresh clone
+
+git clone --branch v25.5 https://github.com/Stellarium/stellarium.git stellarium-work
+cd stellarium-work
+git remote add upstream https://github.com/Stellarium/stellarium.git
+# Manually apply your changes or try to apply old patches:
+bash /path/to/stellarium-mosaic-plugin/scripts/apply-patches.sh .
+# Fix any conflicts, test changes
+git add . && git commit -m "Apply mosaic plugin changes"
+Regenerate patches:
+
+cd /path/to/stellarium-mosaic-plugin
+bash scripts/generate-patches.sh v25.5 /path/to/stellarium-work
+Test the new patches:
+
+# Apply to clean checkout
+git clone --branch v25.5 https://github.com/Stellarium/stellarium.git stellarium-test
+bash scripts/apply-patches.sh stellarium-test
+cd stellarium-test
+cmake -B build && cmake --build build
+Commit and tag:
+
+git add config/stellarium-version.txt patches/
+git commit -m "Update to Stellarium v25.5"
+git push
+git tag upstream.25.5_mosaicplugin.X.Y.Z
+git push --tags
+CI/CD
+This repository uses GitHub Actions for automated testing and releases.
+
+Workflows
+build.yml - Main Build
+Triggers: Push to main, pull requests
+Jobs:
+Validate patches apply cleanly
+Build on Linux (Qt6)
+Build on macOS (Apple Silicon)
+Build on Windows (Qt6)
+Run tests
+release.yml - Release Build
+Triggers: Tag push (v*)
+Artifacts:
+macOS DMG (arm64, Apple Silicon)
+Windows Installer (.exe, x64)
+Linux builds: TODO (planned for future releases)
+Maintenance Workflow
+Normal Development
+Make changes to a Stellarium directory (fork or local clone)
+Ensure changes are committed to master branch
+Run scripts/generate-patches.sh to extract patches
+Commit patches to this repository
+CI automatically validates against upstream
+When Upstream Updates
+Review new Stellarium release changelog
+Update config/stellarium-version.txt
+Update your changes for new version (rebase/merge/manual)
+Regenerate patches (may need manual conflict resolution)
+Test thoroughly with CI
+Tag new release: upstream.X.Y_mosaicplugin.A.B.C
+When Patches Fail to Apply
+Clone fresh Stellarium at target version
+Try to apply patches, note which ones fail
+Manually apply failed changes
+Commit fixes to master branch
+Regenerate all patches
+Push and verify CI passes
+Technical Details
+Modified Files
+The patches modify these upstream Stellarium files:
+
+File	Purpose
+CMakeLists.txt	Add MosaicCamera plugin to build
+plugins/Oculars/src/Oculars.hpp	Mosaic properties and method declarations
+plugins/Oculars/src/Oculars.cpp	Core mosaic calculation and rendering (~620 lines)
+plugins/Oculars/src/gui/OcularsGuiPanel.hpp	GUI controls for mosaic mode
+plugins/Oculars/src/gui/OcularsGuiPanel.cpp	GUI implementation
+plugins/Oculars/src/CMakeLists.txt	Test configuration
+Key Implementation
+Mosaic Calculation: Oculars::calculateMosaicPanels() in Oculars.cpp
+Rendering: Oculars::paintMosaicBounds() in Oculars.cpp
+FOV Calculation: Reuses CCD::getActualFOVx/y() from Oculars
+Coordinate Transform: Uses Stellarium's StelProjector infrastructure
+Contributing
+Contributions are welcome! Please:
+
+Fork the repository
+Create a feature branch
+Make your changes
+Submit a pull request
+For significant changes, please open an issue first to discuss.
+
+License
+This plugin follows Stellarium's license (GPLv2+). See the Stellarium license for details.
+
+Credits
+Stellarium Team: For the amazing planetarium software
+Mosaic Plugin: Ryder Cobean
+Original Oculars Plugin: Timothy Reaves and contributors
+Support
+Issues: GitHub Issues
+Discussions: GitHub Discussions
+Stellarium: Official Website
+Related Projects
+Stellarium - Main planetarium software
+N.I.N.A. - Astrophotography imaging suite with mosaic planning
+Telescopius - Web-based telescope simulator
+Changelog
+See Releases for version history.
+
+Current Stellarium Version: v26.3 Plugin Version: 0.5.1 Release Tag: upstream.26.3_mosaicplugin.0.5.1
+
+Version Scheme
+This project uses a versioning scheme that tracks both the upstream Stellarium version and the plugin version:
+
+upstream.<stellarium-version>_mosaicplugin.<plugin-version>
+Example: upstream.25.3_mosaicplugin.0.5.0
+
+Stellarium base version: 25.3
+Mosaic plugin version: 0.5.0
+See latest release for downloads and full release notes.
